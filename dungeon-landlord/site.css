@@ -56,6 +56,7 @@ button.minor:focus-visible { outline-color: var(--gold); }
 .lead { font-size: 20px; line-height: 1.4; }
 .stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin: 18px auto 0; max-width: 430px; }
 .stores .go { flex: 1 1 145px; padding-inline: 18px; }
+.stores + .soon { margin-top: -10px; font-weight: 700; color: var(--gold); }
 .door { display: block; width: calc(100% + 36px); height: auto; margin: 0 -18px -20%; mask-image: linear-gradient(#0000, #000 22%, #000 58%, #0000 79%); }
 .land { max-width: 1040px; padding-top: 20px; }
 .land section { margin-bottom: 44px; }
