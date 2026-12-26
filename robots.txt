@@ -1,2 +1,5 @@
 User-agent: *
+Allow: /dungeon-landlord/
 Disallow: /
+
+Sitemap: https://kheob.github.io/dungeon-landlord/sitemap.xml

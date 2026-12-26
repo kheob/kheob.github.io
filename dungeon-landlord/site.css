@@ -2,7 +2,7 @@
    Colours have the names and values of godot/game/ui.gd. */
 @font-face { font-family: Germania; src: url(GermaniaOne-Regular.ttf); font-display: swap; }
 @font-face { font-family: Figtree; src: url(Figtree.ttf); font-weight: 300 900; font-display: swap; }
-:root { --night: #13262b; --well: #0b171b; --panel: #2c4a50; --panel-edge: #081114; --recess: #1d3338; --bone: #f3f0e6; --ink: #13262b; --soft: #d9e6da; --dim: #a9c0b9; --gold: #f2b63c; --gold-edge: #a36d12; --dread: #8fe6d8; }
+:root { --night: #13262b; --well: #0b171b; --panel: #2c4a50; --panel-edge: #081114; --recess: #1d3338; --bone: #f3f0e6; --ink: #13262b; --soft: #d9e6da; --dim: #a9c0b9; --gold: #f2b63c; --gold-edge: #a36d12; --dread: #8fe6d8; --damage: #b5303a; }
 * { box-sizing: border-box; }
 html { background: var(--night); }
 body { margin: 0; min-height: 100vh; color: var(--bone); background: var(--panel) url(wall.svg) center top; font: 500 17px/1.55 Figtree, system-ui, sans-serif; }
@@ -45,16 +45,74 @@ button.minor:focus-visible { outline-color: var(--gold); }
 
 /* The promo codes */
 #code { margin: 0 0 14px; padding: 16px 4px; border-radius: 8px; background: var(--well); font: 700 19px/1.3 ui-monospace, Consolas, monospace; text-align: center; overflow-wrap: anywhere; user-select: all; }
-#stores { margin: 0; text-align: center; }
-#stores a { display: block; padding: 9px; }
 #news { min-height: 26px; margin: 0; text-align: center; color: var(--soft); }
 #check { display: flex; justify-content: center; }
 [hidden] { display: none !important; }
 
-/* With a code in hand, it looks like the game's winning screen */
-.won { background: repeating-conic-gradient(from 6deg at 50% 170px, #d29b2b 0 11.25deg, var(--gold-edge) 0 22.5deg); }
-.won .sign { display: none; }
-.won .top { display: block; text-align: center; }
-.won h1 { margin: 0; color: var(--ink); }
-.won .hero { display: block; width: 100%; max-width: 360px; height: auto; margin: 8px auto -6px; }
-.won .foot a { color: var(--ink); font-weight: 700; }
+/* The landing page */
+.front { display: flex; flex-direction: column-reverse; position: relative; overflow: hidden; max-width: 1240px; margin: 0 auto; padding: 28px 18px 0; text-align: center; }
+.front .sign { width: 330px; max-width: 86%; margin-bottom: 14px; }
+.front h1 { margin: 0 0 10px; font-size: 30px; }
+.lead { font-size: 20px; line-height: 1.4; }
+.stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin: 18px auto 0; max-width: 430px; }
+.stores .go { flex: 1 1 145px; padding-inline: 18px; }
+.door { display: block; width: calc(100% + 36px); height: auto; margin: 0 -18px -20%; mask-image: linear-gradient(#0000, #000 22%, #000 58%, #0000 79%); }
+.land { max-width: 1040px; padding-top: 20px; }
+.land section { margin-bottom: 44px; }
+.land h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; text-wrap: balance; }
+.land .screen { padding: 24px 22px 14px; }
+.shots { display: flex; gap: 14px; margin: 20px -18px 0; padding: 4px 18px 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 18px; scrollbar-color: var(--dim) var(--recess); }
+.shots img { flex: none; width: 236px; height: auto; border: 3px solid var(--recess); border-radius: 14px; scroll-snap-align: start; }
+.land p { text-wrap: pretty; }
+.breaks { columns: 300px 2; }
+.breaks li { break-inside: avoid; }
+.sum { text-align: center; }
+.sum p:last-child { max-width: 620px; margin-inline: auto; }
+.score { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 18px 0; font: 400 34px/1 Germania, Figtree, sans-serif; }
+.score i { font-size: 34px; font-style: normal; color: var(--dim); }
+.score span { padding: 12px 18px; }
+.hurt, .fear { font-size: 24px; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+.hurt b, .fear b { margin-left: 8px; font-size: 34px; font-weight: 400; vertical-align: -3px; }
+.hurt { background: var(--damage); }
+.fear { background: var(--dread); color: var(--ink); }
+.score .rent { padding-inline: 0; font-size: 52px; color: var(--gold); }
+@media (max-width: 480px) {
+  .score { gap: 10px; }
+  .score span { padding: 11px; }
+  .hurt, .fear { font-size: 18px; }
+  .hurt b, .fear b { margin-left: 4px; font-size: 26px; }
+  .score .rent { flex-basis: 100%; padding: 0; }
+}
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-bottom: 44px; }
+.pair section { margin: 0; }
+.inside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 24px; margin: 18px 0 0; padding: 0; list-style: none; }
+.inside li { display: flex; align-items: center; gap: 16px; font-weight: 600; line-height: 1.35; }
+.inside img { flex: none; width: 76px; height: 76px; padding: 6px; border-radius: 10px; background: var(--night); }
+.last { text-align: center; }
+.land .last { margin-bottom: 20px; }
+/* The promo codes: what it is on the left, what to press on the right. With a code in hand, the left looks like the game's winning screen */
+.land .free { position: relative; display: grid; margin-top: 120px; padding: 0; scroll-margin-top: 110px; }
+.free .hero { position: absolute; right: 18px; bottom: 100%; margin: 0; }
+#title:focus { outline: none; }
+.tell { padding: 24px 22px 6px; border-radius: 11px 11px 0 0; }
+.tell p:last-child { margin: 0; }
+.do { padding: 20px 22px 14px; }
+.rich, .won .hero, .won .tell p { display: none; }
+.free.won .tell { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 24px 22px 0; background: repeating-conic-gradient(from 6deg at 50% 62%, #d29b2b 0 11.25deg, var(--gold-edge) 0 22.5deg); text-align: center; }
+.won h2 { color: var(--ink); }
+.won .rich { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto -4px; }
+@media (min-width: 700px) {
+  .land .free { grid-template-columns: 1fr 1fr; }
+  .tell { padding-block: 28px 32px; border-radius: 11px 0 0 11px; }
+  .do { align-self: center; padding-block: 28px 18px; }
+}
+footer { padding-bottom: 30px; }
+@media (min-width: 860px) {
+  .front { display: block; min-height: 610px; padding: 40px 18px 0; text-align: left; }
+  .pitch { position: relative; width: 440px; margin-left: 100px; }
+  .front .sign { width: 420px; max-width: none; margin: 0 0 16px -8px; }
+  .front h1 { font-size: 34px; }
+  .stores { justify-content: flex-start; margin-left: 0; }
+  .last .stores { margin-left: auto; }
+  .door { position: absolute; top: 0; right: 0; width: 760px; margin: 0; mask-image: linear-gradient(90deg, #0000, #000 30%, #000 80%, #0000), linear-gradient(#0000, #000 14%, #000 78%, #0000); mask-composite: intersect; }
+}
