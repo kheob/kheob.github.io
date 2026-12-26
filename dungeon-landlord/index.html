@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<title>Get Dungeon Landlord for free</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<img class="sign" src="sign.webp" alt="Dungeon Landlord" width="560" height="318">
+<div class="top">
+<h1 id="title">Get the game for free</h1>
+<img class="hero" id="hero" src="knight.webp" alt="">
+</div>
+<div class="screen">
+<section id="ask" hidden>
+<button data-phone="iPhone">iPhone or iPad</button>
+<button data-phone="Android">Android</button>
+<p class="small">We don't ask for your name or email. <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noreferrer">Cloudflare</a> checks that you're not a bot.</p>
+</section>
+<section id="given" hidden>
+<div id="code"></div>
+<a class="go" id="redeem" rel="noreferrer"></a>
+<button class="minor" id="copy">Copy the code</button>
+<p class="small" id="how"></p>
+</section>
+<section id="sorry" hidden>
+<p id="why"></p>
+<button id="again">Try again</button>
+</section>
+<div id="check"></div>
+<p id="stores"></p>
+<p id="news" role="status"></p>
+</div>
+<p class="foot"><a href="privacy/">Privacy policy</a> <a href="support/">Support</a></p>
+</main>
+<script>
+const SERVICE = 'https://script.google.com/macros/s/AKfycby7TSm3Y57MHfElM0KKzTbCsjyUf-W9vUiRzNHgmz4SWjYi_qP7J3b0wIH04NZLoAbA-Q/exec'; // the web address of the script in the Google Sheet. See store/codes/README.md
+const SITE_KEY = '0x4AAAAAAG-CUUSR464nn2il'; // the bot check's public key, from Cloudflare Turnstile. The secret one stays in the script
+// page: the game in that store. While it is empty, the button for that phone is off and says "coming soon".
+const STORES = {
+  iPhone: { page: 'https://apps.apple.com/app/id6851079516', see: 'See the game on the App Store', go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
+  Android: { page: 'https://play.google.com/store/apps/details?id=com.kheob.dungeonlandlord', see: 'See the game on Google Play', go: 'Open Google Play', at: 'https://play.google.com/redeem?code=', how: 'If that doesn\'t work, open Google Play on your phone, tap your picture, then "Payments & subscriptions" and "Redeem code".' },
+};
+const SORRY = { // why there is no code: a heading, what to do, and whether trying again can help
+  soon: ['Not open yet', 'There are no codes to give out yet. Please come back later.', false],
+  out: ['None left for this phone', 'There are no codes left for this kind of phone right now. Sorry!', false],
+  bot: ['We couldn\'t check you', 'We have to make sure that you\'re not a bot. Please try again, or use another browser.', true],
+  busy: ['Something went wrong', 'Please try again. You won\'t use up a second code.', true],
+};
+const $ = id => document.getElementById(id);
+let asked = ''; // the phone they last picked
+
+function show(part, title) {
+  $('title').textContent = title;
+  document.body.classList.toggle('won', part === 'given'); // the landlord on his coins, as on the game's winning screen
+  $('hero').src = part === 'given' ? 'landlord.webp' : 'knight.webp';
+  for (const id of ['ask', 'given', 'sorry']) $(id).hidden = id !== part;
+  $('stores').hidden = part === 'ask'; // the links to the game come after they ask for a code
+  $('news').textContent = '';
+}
+function sorry(why) {
+  const [what, text, again] = SORRY[why] || SORRY.busy;
+  $('why').textContent = text;
+  $('again').hidden = !again;
+  show('sorry', what);
+}
+function person(phone) { // a random number for this browser, one for each kind of phone, so that it can have a code for both
+  const made = () => 'p' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = 'codePerson' + phone;
+  try {
+    if (!localStorage[key]) localStorage[key] = made();
+    return localStorage[key];
+  } catch (e) { // storage is switched off: remember it while the page is open
+    return person[key] = person[key] || made();
+  }
+}
+function check() { // answers with a pass from Cloudflare. Most people see nothing, and some have to tick a box
+  return new Promise((pass, fail) => {
+    if (!window.turnstile) return fail();
+    const no = () => { fail(); return true; };
+    const id = turnstile.render('#check', { sitekey: SITE_KEY, appearance: 'interaction-only', theme: 'dark', retry: 'never', callback: pass, 'error-callback': no, 'timeout-callback': no, 'unsupported-callback': no });
+    check.done = () => turnstile.remove(id);
+  }).finally(() => check.done && check.done(check.done = null));
+}
+async function get(phone) {
+  asked = phone;
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  $('news').textContent = 'Getting your code…';
+  try {
+    const pass = await check().catch(() => '');
+    if (!pass) return sorry('bot');
+    // Sent as plain text on purpose: Google's scripts can't answer the check a browser makes before sending JSON.
+    const answer = await (await fetch(SERVICE, { method: 'POST', body: JSON.stringify({ phone, person: person(phone), pass }) })).json();
+    if (!answer.code) return sorry(answer.why);
+    const store = STORES[answer.phone];
+    $('code').textContent = answer.code;
+    $('redeem').textContent = store.go;
+    $('redeem').href = store.at + encodeURIComponent(answer.code);
+    $('how').textContent = store.how;
+    show('given', 'Here\'s your code');
+  } catch (e) {
+    sorry('busy');
+  } finally {
+    buttons.forEach(b => b.disabled = closed(b));
+  }
+}
+const closed = b => !!b.dataset.phone && !STORES[b.dataset.phone].page;
+document.querySelectorAll('[data-phone]').forEach(b => {
+  b.onclick = () => get(b.dataset.phone);
+  b.disabled = closed(b);
+  if (closed(b)) b.append(': coming soon');
+});
+for (const { page, see } of Object.values(STORES)) if (page) {
+  const a = document.createElement('a');
+  a.href = page;
+  a.textContent = see;
+  a.rel = 'noreferrer';
+  $('stores').append(a);
+}
+$('again').onclick = () => get(asked);
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('code').textContent);
+    $('news').textContent = 'Copied';
+  } catch (e) {
+    getSelection().selectAllChildren($('code'));
+    $('news').textContent = 'Hold the code to copy it';
+  }
+};
+if (SERVICE && SITE_KEY) show('ask', $('title').textContent); else sorry('soon');
+</script>
+</body>
+</html>
