@@ -115,6 +115,11 @@
 <li><img src="clocks.webp" alt="" width="160" height="160" loading="lazy">A daily dungeon that's the same for everyone</li>
 </ul>
 </section>
+<section class="screen" id="today" hidden>
+<h2>Today's leaderboard</h2>
+<p id="daily">Everyone gets the same daily dungeon. These are today's best scores so far.</p>
+<ol class="board" id="best"></ol>
+</section>
 <section class="screen">
 <h2>Made for short breaks</h2>
 <ul class="breaks">
@@ -163,6 +168,7 @@
 <script>
 const SERVICE = 'https://script.google.com/macros/s/AKfycby7TSm3Y57MHfElM0KKzTbCsjyUf-W9vUiRzNHgmz4SWjYi_qP7J3b0wIH04NZLoAbA-Q/exec'; // the web address of the script in the Google Sheet. See store/codes/README.md
 const SITE_KEY = '0x4AAAAAAG-CUUSR464nn2il'; // the bot check's public key, from Cloudflare Turnstile. The secret one stays in the script
+const BOARD = 'https://dungeon-landlord-leaderboard.baichankheo.workers.dev'; // the leaderboard server, as in godot/game/board.gd
 // page: the game in that store. While it is empty, the button for that phone is off and says "coming soon".
 const STORES = {
   iPhone: { page: 'https://apps.apple.com/app/id6851079516', go: 'Open the App Store', at: 'https://apps.apple.com/redeem?code=', how: 'If that doesn\'t work, open the App Store on your iPhone or iPad, tap your picture, then "Redeem Gift Card or Code".' },
@@ -250,6 +256,24 @@ $('copy').onclick = async () => {
     $('news').textContent = 'Hold the code to copy it';
   }
 };
+async function scores() { // the best of today, by the visitor's own clock, as in the game. Without an answer, the page simply has no leaderboard
+  const now = new Date(), date = now.getFullYear() * 1e4 + (now.getMonth() + 1) * 100 + now.getDate();
+  const answer = await fetch(BOARD + '/boards/' + date);
+  if (!answer.ok) return;
+  const { top } = await answer.json();
+  $('best').replaceChildren(...top.slice(0, 10).map(({ name, score }) => {
+    const row = document.createElement('li'), who = document.createElement('span'), rent = document.createElement('b');
+    who.textContent = name; // typed by a player, so never as HTML
+    rent.textContent = score.toLocaleString('en');
+    row.append(who, rent);
+    return row;
+  }));
+  if (!top.length) $('daily').textContent = 'No scores yet today. Yours could be the first.';
+  $('best').hidden = !top.length;
+  $('today').hidden = false;
+  if (location.hash === '#free') $('free').scrollIntoView(); // it has moved down
+}
+scores().catch(() => {});
 if (SERVICE && SITE_KEY) show('ask', $('title').textContent); else sorry('soon');
 </script>
 </body>
